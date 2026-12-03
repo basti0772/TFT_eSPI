@@ -15,10 +15,14 @@
 #ifndef TFT_RST
 #define TFT_RST A1
 #endif
-// Backlight circuitry unconfirmed. Externally powered on the tested assembly.
+// Backlight circuitry unspecified, left unmanaged by this setup.
 #ifndef SPI_FREQUENCY
 #define SPI_FREQUENCY 1000000
 #endif
 #define SPI_READ_FREQUENCY 1000000
 #define LOAD_GLCD
 #define DISABLE_ALL_LIBRARY_WARNINGS
+
+#ifndef UC3B_TFT_ROTATION
+#define UC3B_TFT_ROTATION 0
+#endif

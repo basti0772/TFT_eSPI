@@ -8,6 +8,9 @@
 #define SET_BUS_READ_MODE
 #define DMA_BUSY_CHECK
 #define INIT_TFT_DATA_BUS
+#if TFT_MOSI != MOSI || TFT_SCLK != SCK || (TFT_MISO != MISO && TFT_MISO != -1)
+#error "Select the hardware route in the UC3Bduino core, then use its MOSI/MISO/SCK names"
+#endif
 #define DC_C digitalWrite(TFT_DC, LOW)
 #define DC_D digitalWrite(TFT_DC, HIGH)
 #define CS_L digitalWrite(TFT_CS, LOW)

@@ -178,7 +178,7 @@ class TFT_eSprite : public TFT_eSPI {
   bool _gFont;
 #else
   bool _gFont = false;
-#endif 
+#endif
 
   int32_t  _xs, _ys, _xe, _ye, _xptr, _yptr; // for setWindow
   int32_t  _sx, _sy; // x,y for scroll zone

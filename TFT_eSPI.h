@@ -832,6 +832,10 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
   uint8_t  getAttribute(uint8_t id = 0);                // Get attribute value
 
            // Used for diagnostic sketch to see library setup adopted by compiler, see Section 7 above
+#if defined(ARDUINO_ARCH_UC3B)
+  bool setSPIFrequency(uint32_t requested);
+  uint32_t uc3bFrequency;
+#endif
   void     getSetup(setup_t& tft_settings); // Sketch provides the instance to populate
   bool     verifySetupID(uint32_t id);
 

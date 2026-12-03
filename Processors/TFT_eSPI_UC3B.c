@@ -14,3 +14,9 @@ void TFT_eSPI::pushPixels(const void *data, uint32_t len)
     spi.transfer16(color);
   }
 }
+
+bool TFT_eSPI::setSPIFrequency(uint32_t requested)
+{
+  if (!requested || !locked || inTransaction) return false;
+  uc3bFrequency = requested; return true;
+}
