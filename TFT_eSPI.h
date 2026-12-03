@@ -835,6 +835,8 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
 #if defined(ARDUINO_ARCH_UC3B)
   bool setSPIFrequency(uint32_t requested);
   uint32_t uc3bFrequency;
+  uint8_t uc3bDMAError;
+  uint8_t lastDMAError(void);
 #endif
   void     getSetup(setup_t& tft_settings); // Sketch provides the instance to populate
   bool     verifySetupID(uint32_t id);

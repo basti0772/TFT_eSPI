@@ -3,9 +3,15 @@
 #define ILI9341_DRIVER
 #define TFT_WIDTH 240
 #define TFT_HEIGHT 320
+#ifndef TFT_MOSI
 #define TFT_MOSI MOSI
-#define TFT_MISO MISO
+#endif
+#ifndef TFT_MISO
+#define TFT_MISO MISO // May be -1 for a write-only assembly.
+#endif
+#ifndef TFT_SCLK
 #define TFT_SCLK SCK
+#endif
 #ifndef TFT_CS
 #define TFT_CS SS
 #endif
@@ -16,6 +22,7 @@
 #define TFT_RST A1
 #endif
 // Backlight circuitry unspecified, left unmanaged by this setup.
+// A custom setup can define TFT_BL and TFT_BACKLIGHT_ON for confirmed wiring.
 #ifndef SPI_FREQUENCY
 #define SPI_FREQUENCY 1000000
 #endif

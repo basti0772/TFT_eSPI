@@ -6,15 +6,17 @@
 #define SUPPORT_TRANSACTIONS
 #define SET_BUS_WRITE_MODE
 #define SET_BUS_READ_MODE
-#define DMA_BUSY_CHECK
+#define DMA_BUSY_CHECK dmaWait()
+#define SPI_BUSY_CHECK dmaWait()
 #define INIT_TFT_DATA_BUS
 #if TFT_MOSI != MOSI || TFT_SCLK != SCK || (TFT_MISO != MISO && TFT_MISO != -1)
 #error "Select the hardware route in the UC3Bduino core, then use its MOSI/MISO/SCK names"
 #endif
-#define DC_C digitalWrite(TFT_DC, LOW)
-#define DC_D digitalWrite(TFT_DC, HIGH)
-#define CS_L digitalWrite(TFT_CS, LOW)
-#define CS_H digitalWrite(TFT_CS, HIGH)
+#define UC3B_TFT_PIN(P,V) do { dmaWait(); if (!spi.isDMABusy()) digitalWrite(P,V); } while (0)
+#define DC_C UC3B_TFT_PIN(TFT_DC, LOW)
+#define DC_D UC3B_TFT_PIN(TFT_DC, HIGH)
+#define CS_L UC3B_TFT_PIN(TFT_CS, LOW)
+#define CS_H UC3B_TFT_PIN(TFT_CS, HIGH)
 #define T_CS_L
 #define T_CS_H
 #define TFT_RD -1

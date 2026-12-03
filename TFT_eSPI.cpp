@@ -451,6 +451,7 @@ TFT_eSPI::TFT_eSPI(int16_t w, int16_t h)
 #if defined(ARDUINO_ARCH_UC3B)
   DMA_Enabled = false; spiBusyCheck = 0; decoderState = 0; getColor = 0;
   uc3bFrequency = SPI_FREQUENCY;
+  uc3bDMAError = 0;
 #endif
   _init_width  = _width  = w; // Set by specific xxxxx_Defines.h file or by users sketch
   _init_height = _height = h; // Set by specific xxxxx_Defines.h file or by users sketch
