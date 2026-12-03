@@ -1,0 +1,24 @@
+// Reference assembly confirmed by the owner on 2026-12-03. Logical indices.
+#define USER_SETUP_INFO "UC3Bduino ILI9341 12MHz"
+#define ILI9341_DRIVER
+#define TFT_WIDTH 240
+#define TFT_HEIGHT 320
+#define TFT_MOSI MOSI
+#define TFT_MISO MISO
+#define TFT_SCLK SCK
+#ifndef TFT_CS
+#define TFT_CS SS
+#endif
+#ifndef TFT_DC
+#define TFT_DC A0
+#endif
+#ifndef TFT_RST
+#define TFT_RST A1
+#endif
+// Backlight circuitry unconfirmed. Externally powered on the tested assembly.
+#ifndef SPI_FREQUENCY
+#define SPI_FREQUENCY 1000000
+#endif
+#define SPI_READ_FREQUENCY 1000000
+#define LOAD_GLCD
+#define DISABLE_ALL_LIBRARY_WARNINGS

@@ -51,7 +51,9 @@
 
 // The following lines allow the user setup to be included in the sketch folder, see
 // "Sketch_with_tft_setup" generic example.
-#if !defined __has_include
+#if defined(ARDUINO_ARCH_UC3B)
+  // GCC 4.3 uses the explicit platform setup below.
+#elif !defined __has_include
   #if !defined(DISABLE_ALL_LIBRARY_WARNINGS)
     #warning Compiler does not support __has_include, so sketches cannot define the setup
   #endif
@@ -93,7 +95,9 @@
 #endif
 
 // Include the processor specific drivers
-#if defined(CONFIG_IDF_TARGET_ESP32S3)
+#if defined(ARDUINO_ARCH_UC3B)
+  #include "Processors/TFT_eSPI_UC3B.h"
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
   #include "Processors/TFT_eSPI_ESP32_S3.h"
 #elif defined(CONFIG_IDF_TARGET_ESP32C3)
   #include "Processors/TFT_eSPI_ESP32_C3.h"
@@ -362,7 +366,11 @@ static const uint16_t default_4bit_palette[] PROGMEM = {
 // by calling getSetup(), zero impact on code size unless used, mainly for diagnostics
 typedef struct
 {
-String  version = TFT_ESPI_VERSION;
+#if defined(ARDUINO_ARCH_UC3B)
+String version;
+#else
+String version = TFT_ESPI_VERSION;
+#endif
 String  setup_info;  // Setup reference name available to use in a user setup
 uint32_t setup_id;   // ID available to use in a user setup
 int32_t esp;         // Processor code
@@ -795,8 +803,16 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
   bool     dmaBusy(void); // returns true if DMA is still in progress
   void     dmaWait(void); // wait until DMA is complete
 
-  bool     DMA_Enabled = false;   // Flag for DMA enabled state
-  uint8_t  spiBusyCheck = 0;      // Number of ESP32 transfer buffers to check
+  #if defined(ARDUINO_ARCH_UC3B)
+  bool DMA_Enabled;
+#else
+  bool DMA_Enabled = false;
+#endif   // Flag for DMA enabled state
+  #if defined(ARDUINO_ARCH_UC3B)
+  uint8_t spiBusyCheck;
+#else
+  uint8_t spiBusyCheck = 0;
+#endif      // Number of ESP32 transfer buffers to check
 
   // Bare metal functions
   void     startWrite(void);                         // Begin SPI transaction
@@ -832,7 +848,11 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
            textdatum, // Text reference datum
            rotation;  // Display rotation (0-3)
 
-  uint8_t  decoderState = 0;   // UTF8 decoder state        - not for user access
+  #if defined(ARDUINO_ARCH_UC3B)
+  uint8_t decoderState;
+#else
+  uint8_t decoderState = 0;
+#endif   // UTF8 decoder state        - not for user access
   uint16_t decoderBuffer;      // Unicode code-point buffer - not for user access
 
  //--------------------------------------- private ------------------------------------//
@@ -880,8 +900,11 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
   float    wedgeLineDistance(float pax, float pay, float bax, float bay, float dr);
 
            // Display variant settings
-  uint8_t  tabcolor,                   // ST7735 screen protector "tab" colour (now invalid)
-           colstart = 0, rowstart = 0; // Screen display area to CGRAM area coordinate offsets
+  #if defined(ARDUINO_ARCH_UC3B)
+  uint8_t tabcolor, colstart, rowstart;
+#else
+  uint8_t tabcolor, colstart = 0, rowstart = 0;
+#endif
 
            // Port and pin masks for control signals (ESP826 only) - TODO: remove need for this
   volatile uint32_t *dcport, *csport;
@@ -898,7 +921,11 @@ class TFT_eSPI : public Print { friend class TFT_eSprite; // Sprite class has ac
 
   //uint32_t lastColor = 0xFFFF; // Last colour - used to minimise bit shifting overhead
 
-  getColorCallback getColor = nullptr; // Smooth font callback function pointer
+  #if defined(ARDUINO_ARCH_UC3B)
+  getColorCallback getColor;
+#else
+  getColorCallback getColor = nullptr;
+#endif // Smooth font callback function pointer
 
   bool     locked, inTransaction, lockTransaction; // SPI transaction and mutex lock flags
 

@@ -1,0 +1,26 @@
+// UC3Bduino integration, MIT, UC3Bduino contributors.
+#ifndef TFT_ESPI_UC3B_H
+#define TFT_ESPI_UC3B_H
+#define PROCESSOR_ID 0x3b0256
+#define GENERIC_PROCESSOR
+#define SUPPORT_TRANSACTIONS
+#define SET_BUS_WRITE_MODE
+#define SET_BUS_READ_MODE
+#define DMA_BUSY_CHECK
+#define INIT_TFT_DATA_BUS
+#define DC_C digitalWrite(TFT_DC, LOW)
+#define DC_D digitalWrite(TFT_DC, HIGH)
+#define CS_L digitalWrite(TFT_CS, LOW)
+#define CS_H digitalWrite(TFT_CS, HIGH)
+#define T_CS_L
+#define T_CS_H
+#define TFT_RD -1
+#define tft_Write_8(C) spi.transfer((uint8_t)(C))
+#define tft_Write_16(C) spi.transfer16((uint16_t)(C))
+#define tft_Write_16S(C) spi.transfer16((uint16_t)(((uint16_t)(C)>>8)|((uint16_t)(C)<<8)))
+#define tft_Write_16N tft_Write_16
+#define tft_Write_32(C) { tft_Write_16((C)>>16); tft_Write_16(C); }
+#define tft_Write_32C(C,D) { tft_Write_16(C); tft_Write_16(D); }
+#define tft_Write_32D(C) { tft_Write_16(C); tft_Write_16(C); }
+#define tft_Read_8() spi.transfer((uint8_t)0)
+#endif

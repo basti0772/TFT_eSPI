@@ -14,8 +14,15 @@
  ****************************************************/
 
 #include "TFT_eSPI.h"
+#if defined(ARDUINO_ARCH_UC3B)
+#define TFT_ESPI_CONSTEXPR const
+#else
+#define TFT_ESPI_CONSTEXPR constexpr
+#endif
 
-#if defined (ESP32)
+#if defined(ARDUINO_ARCH_UC3B)
+  #include "Processors/TFT_eSPI_UC3B.c"
+#elif defined (ESP32)
   #if defined(CONFIG_IDF_TARGET_ESP32S3)
     #include "Processors/TFT_eSPI_ESP32_S3.c" // Tested with SPI and 8-bit parallel
   #elif defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6)
@@ -74,7 +81,7 @@
 inline void TFT_eSPI::begin_tft_write(void){
   if (locked) {
     locked = false; // Flag to show SPI access now unlocked
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
     spi.beginTransaction(SPISettings(SPI_FREQUENCY, MSBFIRST, TFT_SPI_MODE));
 #endif
     CS_L;
@@ -86,7 +93,7 @@ inline void TFT_eSPI::begin_tft_write(void){
 void TFT_eSPI::begin_nin_write(void){
   if (locked) {
     locked = false; // Flag to show SPI access now unlocked
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
     spi.beginTransaction(SPISettings(SPI_FREQUENCY, MSBFIRST, TFT_SPI_MODE));
 #endif
     CS_L;
@@ -105,7 +112,7 @@ inline void TFT_eSPI::end_tft_write(void){
       SPI_BUSY_CHECK;       // Check send complete and clean out unused rx data
       CS_H;
       SET_BUS_READ_MODE;    // In case bus has been configured for tx only
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
       spi.endTransaction();
 #endif
     }
@@ -120,7 +127,7 @@ inline void TFT_eSPI::end_nin_write(void){
       SPI_BUSY_CHECK;       // Check send complete and clean out unused rx data
       CS_H;
       SET_BUS_READ_MODE;    // In case SPI has been configured for tx only
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
       spi.endTransaction();
 #endif
     }
@@ -134,7 +141,7 @@ inline void TFT_eSPI::end_nin_write(void){
 // Reads require a lower SPI clock rate than writes
 inline void TFT_eSPI::begin_tft_read(void){
   DMA_BUSY_CHECK; // Wait for any DMA transfer to complete before changing SPI settings
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
   if (locked) {
     locked = false;
     spi.beginTransaction(SPISettings(SPI_READ_FREQUENCY, MSBFIRST, TFT_SPI_MODE));
@@ -154,7 +161,7 @@ inline void TFT_eSPI::begin_tft_read(void){
 ** Description:             End transaction for reads and deselect TFT
 ***************************************************************************************/
 inline void TFT_eSPI::end_tft_read(void){
-#if defined (SPI_HAS_TRANSACTION) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
+#if (defined (SPI_HAS_TRANSACTION) || defined(ARDUINO_ARCH_UC3B)) && defined (SUPPORT_TRANSACTIONS) && !defined(TFT_PARALLEL_8_BIT) && !defined(RP2040_PIO_INTERFACE)
   if(!inTransaction) {
     if (!locked) {
       locked = true;
@@ -438,6 +445,10 @@ bool TFT_eSPI::clipWindow(int32_t *xs, int32_t *ys, int32_t *xe, int32_t *ye)
 ***************************************************************************************/
 TFT_eSPI::TFT_eSPI(int16_t w, int16_t h)
 {
+  colstart = rowstart = 0;
+#if defined(ARDUINO_ARCH_UC3B)
+  DMA_Enabled = false; spiBusyCheck = 0; decoderState = 0; getColor = 0;
+#endif
   _init_width  = _width  = w; // Set by specific xxxxx_Defines.h file or by users sketch
   _init_height = _height = h; // Set by specific xxxxx_Defines.h file or by users sketch
 
@@ -3947,10 +3958,10 @@ void TFT_eSPI::drawLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t
 /***************************************************************************************
 ** Description:  Constants for anti-aliased line drawing on TFT and in Sprites
 ***************************************************************************************/
-constexpr float PixelAlphaGain   = 255.0;
-constexpr float LoAlphaTheshold  = 1.0/32.0;
-constexpr float HiAlphaTheshold  = 1.0 - LoAlphaTheshold;
-constexpr float deg2rad      = 3.14159265359/180.0;
+TFT_ESPI_CONSTEXPR float PixelAlphaGain   = 255.0;
+TFT_ESPI_CONSTEXPR float LoAlphaTheshold  = 1.0/32.0;
+TFT_ESPI_CONSTEXPR float HiAlphaTheshold  = 1.0 - LoAlphaTheshold;
+TFT_ESPI_CONSTEXPR float deg2rad      = 3.14159265359/180.0;
 
 /***************************************************************************************
 ** Function name:           drawPixel (alpha blended)
@@ -4101,7 +4112,7 @@ void TFT_eSPI::drawArc(int32_t x, int32_t y, int32_t r, int32_t ir,
   uint32_t   endSlope[4] = {0, 0xFFFFFFFF, 0, 0};
 
   // Ensure maximum U16.16 slope of arc ends is ~ 0x8000 0000
-  constexpr float minDivisor = 1.0f/0x8000;
+  TFT_ESPI_CONSTEXPR float minDivisor = 1.0f/0x8000;
 
   // Fill in start slope table and empty quadrants
   float fabscos = fabsf(cosf(startAngle * deg2rad));
@@ -5974,6 +5985,9 @@ bool TFT_eSPI::verifySetupID(uint32_t id)
 void TFT_eSPI::getSetup(setup_t &tft_settings)
 {
 // tft_settings.version is set in header file
+#if defined(ARDUINO_ARCH_UC3B)
+  tft_settings.version = TFT_ESPI_VERSION;
+#endif
 
 #if defined (USER_SETUP_INFO)
   tft_settings.setup_info = USER_SETUP_INFO;

@@ -24,6 +24,9 @@ TFT_eSprite::TFT_eSprite(TFT_eSPI *tft)
   _swapBytes = false;   // Do not swap pushImage colour bytes by default
 
   _created = false;
+#if defined(ARDUINO_ARCH_UC3B)
+  _gFont = false;
+#endif
   _vpOoB   = true;
 
   _xs = 0;  // window bounds for pushColor
@@ -1417,7 +1420,7 @@ void TFT_eSprite::setScrollRect(int32_t x, int32_t y, int32_t w, int32_t h, uint
 ***************************************************************************************/
 void TFT_eSprite::scroll(int16_t dx, int16_t dy)
 {
-  if (abs(dx) >= _sw || abs(dy) >= _sh)
+  if ((uint32_t)abs(dx) >= _sw || (uint32_t)abs(dy) >= _sh)
   {
     fillRect (_sx, _sy, _sw, _sh, _scolor);
     return;

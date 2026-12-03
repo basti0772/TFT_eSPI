@@ -174,7 +174,11 @@ class TFT_eSprite : public TFT_eSPI {
   int32_t  _cosra;   // Cosine of rotation angle in fixed point
 
   bool     _created; // A Sprite has been created and memory reserved
-  bool     _gFont = false; 
+  #if defined(ARDUINO_ARCH_UC3B)
+  bool _gFont;
+#else
+  bool _gFont = false;
+#endif 
 
   int32_t  _xs, _ys, _xe, _ye, _xptr, _yptr; // for setWindow
   int32_t  _sx, _sy; // x,y for scroll zone

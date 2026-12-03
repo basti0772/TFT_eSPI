@@ -32,6 +32,11 @@
 
 #endif
 
+#if defined(ARDUINO_ARCH_UC3B) && !defined(USER_SETUP_LOADED)
+#include "User_Setups/Setup_UC3B_ILI9341.h"
+#define USER_SETUP_LOADED
+#endif
+
 #ifndef USER_SETUP_LOADED //  Lets PlatformIO users define settings in
                           //  platformio.ini, see notes in "Tools" folder.
 
