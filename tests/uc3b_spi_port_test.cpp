@@ -17,6 +17,8 @@ bool uc3b_spi_dma_transfer(const void *p,size_t n) {
   dmaData=(const uint8_t*)p; dmaLength=n; dmaPending=true; return true;
 }
 bool uc3b_spi_dma_busy(void) { return dmaPending; }
+bool uc3b_spi_dma_queue(const void *p,size_t n) { return !dmaPending && uc3b_spi_dma_transfer(p,n); }
+uint32_t uc3b_spi_dma_released_buffers(void) { return dmaPending?0:1; }
 bool uc3b_spi_dma_wait(uint32_t) {
   if (dmaPending) wireBytes.insert(wireBytes.end(),dmaData,dmaData+dmaLength);
   dmaPending=false; return true;
